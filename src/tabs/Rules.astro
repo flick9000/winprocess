@@ -175,8 +175,10 @@ const tableHeader = [
                 `#ruleMenu ul.${mode} button[data-type="${type}"][data-value="${value}"]`,
             );
             const li = button?.closest("li");
-            const checked = li?.querySelector(".checked") as HTMLDivElement;
-            checked.style.opacity = "1";
+            const checked = li?.querySelector(".checked") as HTMLDivElement | null;
+            if (checked) {
+                checked.style.opacity = "1";
+            }
         }
 
         for (const rule of rules) {
