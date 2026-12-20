@@ -542,7 +542,7 @@ const tableHeader = [
                 if (!type || !value || !mode || !currentPid) return;
 
                 if (mode === "always") {
-                    always.set(`${currentName}_${type}`, {
+                    await always.set(`${currentName}_${type}`, {
                         path: currentPath,
                         type: type,
                         value: value,
@@ -617,7 +617,7 @@ const tableHeader = [
                 const allRules = await always.keys();
                 allRules
                     .filter((rule) => rule.startsWith(`${currentName}_`))
-                    .forEach((rule) => always.delete(rule));
+                    .forEach(async (rule) => await always.delete(rule));
                 await always.save();
             });
 

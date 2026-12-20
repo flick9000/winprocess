@@ -101,7 +101,7 @@ const cpuCores = getCpuCoresArray();
     applyRuleAffinity.addEventListener("click", async () => {
         const affinity = getCpuAffinity(checkedCores);
 
-        always.set(`${name}_cpu_affinity`, {
+        await always.set(`${name}_cpu_affinity`, {
             path: path,
             type: "cpu_affinity",
             value: affinity,

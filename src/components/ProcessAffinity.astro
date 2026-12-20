@@ -120,7 +120,7 @@ const cpuCores = getCpuCoresArray();
         const affinity = getCpuAffinity(checkedCores);
 
         if (alwaysCheck.checked) {
-            always.set(`${name}_cpu_affinity`, {
+            await always.set(`${name}_cpu_affinity`, {
                 path: path,
                 type: "cpu_affinity",
                 value: affinity,

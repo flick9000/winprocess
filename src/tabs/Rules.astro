@@ -339,7 +339,7 @@ const tableHeader = [
                 if (!type || !value || !mode) return;
 
                 if (mode === "always") {
-                    always.set(`${currentName}_${type}`, {
+                    await always.set(`${currentName}_${type}`, {
                         path: currentPath,
                         type: type,
                         value: value,
@@ -368,7 +368,7 @@ const tableHeader = [
             .querySelector(".menu-item:has(#rulePasteRule)")
             ?.addEventListener("click", async () => {
                 if (!copiedRule) return;
-                always.set(`${currentName}_${copiedRule.key}`, {
+                await always.set(`${currentName}_${copiedRule.key}`, {
                     path: currentPath,
                     type: copiedRule.key,
                     value: copiedRule.value,
