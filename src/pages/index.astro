@@ -5,22 +5,23 @@ import "../styles/animations.css";
 import "../styles/global.css";
 import "../styles/menu.css";
 
-import Titlebar from "../components/Titlebar.astro";
-import Sidebar from "../components/Sidebar.astro";
-import Tab from "../components/Tab.astro";
-import Statusbar from "../components/Statusbar.astro";
-import Processes from "../components/Processes.astro";
-import Autoruns from "../components/Autoruns.astro";
-import ScheduledTasks from "../components/ScheduledTasks.astro";
-import ProcessAffinity from "../components/ProcessAffinity.astro";
-import Rules from "../components/Rules.astro";
-import Settings from "../components/Settings.astro";
-import NewProcess from "../components/NewProcess.astro";
-import NewRule from "../components/NewRule.astro";
-import RuleAffinity from "../components/RuleAffinity.astro";
+import Processes from "@/tabs/Processes.astro";
+import Autoruns from "@/tabs/Autoruns.astro";
+import ScheduledTasks from "@/tabs/ScheduledTasks.astro";
+import Rules from "@/tabs/Rules.astro";
+import Settings from "@/tabs/Settings.astro";
+
+import Titlebar from "@/components/Titlebar.astro";
+import Sidebar from "@/components/Sidebar.astro";
+import Tab from "@/components/Tab.astro";
+import Statusbar from "@/components/Statusbar.astro";
+import NewProcess from "@/components/NewProcess.astro";
+import NewRule from "@/components/NewRule.astro";
+import RuleAffinity from "@/components/RuleAffinity.astro";
+import ProcessAffinity from "@/components/ProcessAffinity.astro";
 
 import { Plus, RefreshCw, Search } from "@lucide/astro";
-import DonationDialog from "../components/DonationDialog.astro";
+import DonationDialog from "@/components/DonationDialog.astro";
 ---
 
 <!doctype html>
