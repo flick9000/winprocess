@@ -329,7 +329,7 @@ export const actionScheduledTask = async (
     if (!name || !path || !state) return;
     const lastIndex = path.lastIndexOf("\\");
     const parentPath = path.slice(0, lastIndex + 1);
-    if (state === "true" && status !== "Ready") {
+    if (state === "true" && status === "Running") {
         const args = [
             ...powershellArgs,
             `Stop-ScheduledTask -TaskPath "${parentPath}" -TaskName "${name}"`,
