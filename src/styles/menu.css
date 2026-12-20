@@ -25,7 +25,7 @@
     top: 0;
     border: 1px solid var(--border-menu);
     background-color: var(--hover);
-    border-radius: 5px;
+    border-radius: var(--radius);
     min-width: 100px;
     padding-block: 0.5rem;
     min-height: fit-content;
@@ -85,11 +85,11 @@
 }
 
 .menu-item:nth-child(1) {
-    border-radius: 5px 5px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .menu-item:last-child {
-    border-radius: 0 0 5px 5px;
+    border-radius: 0 0 var(--radius) var(--radius);
 }
 
 .menu-item.disabled {
@@ -102,7 +102,7 @@
     display: flex;
     left: 100%;
     border: 1px solid var(--border-menu);
-    border-radius: 5px;
+    border-radius: var(--radius);
     top: 0;
     visibility: hidden;
     opacity: 0;
@@ -135,7 +135,7 @@
     min-width: 100px;
     background-color: var(--hover);
     border: 1px solid var(--border-menu);
-    border-radius: 5px;
+    border-radius: var(--radius);
     visibility: hidden;
     opacity: 0;
     transition: opacity 0s;

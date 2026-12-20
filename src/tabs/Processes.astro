@@ -890,7 +890,7 @@ const tableHeader = [
 <style is:global>
     td.priority span {
         padding: 0.25rem 0.5rem;
-        border-radius: 5px;
+        border-radius: var(--radius);
     }
     td.priority[data-priority="-10"] span,
     td.priority[data-priority="-20"] span {
@@ -916,7 +916,7 @@ const tableHeader = [
     @media (prefers-color-scheme: light) {
         td.priority span {
             padding: 0.25rem 0.5rem;
-            border-radius: 5px;
+            border-radius: var(--radius);
         }
         td.priority[data-priority="-10"] span,
         td.priority[data-priority="-20"] span {

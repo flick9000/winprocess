@@ -139,7 +139,7 @@ svg {
     padding: 0.5rem 0.75rem;
     font-weight: 400;
     cursor: pointer;
-    border-radius: 5px;
+    border-radius: var(--radius);
 }
 
 .tab-button:hover {
@@ -206,7 +206,7 @@ input[type="text"] {
     border: 1px solid var(--border);
     color: var(--text);
     padding-inline: 0.5rem;
-    border-radius: 5px;
+    border-radius: var(--radius);
 }
 
 #process-list,
@@ -256,11 +256,11 @@ tr:not(tr:has(th)):hover {
 }
 
 td:first-child {
-    border-radius: 5px 0 0 5px !important;
+    border-radius: var(--radius) 0 0 var(--radius) !important;
 }
 
 td:last-child {
-    border-radius: 0 5px 5px 0 !important;
+    border-radius: 0 var(--radius) var(--radius) 0 !important;
 }
 
 .arrow {
@@ -279,7 +279,7 @@ td:last-child {
 input {
     appearance: none;
     position: relative;
-    border-radius: 3px;
+    border-radius: var(--radius);
     width: 16px;
     height: 16px;
     line-height: 1.2;
@@ -347,7 +347,7 @@ dialog[open] {
     padding: 1.5rem;
     border: 1px solid var(--border);
     color: var(--muted);
-    border-radius: 5px;
+    border-radius: var(--radius);
     width: clamp(300px, 50vw, 600px);
     min-height: fit-content;
 }
@@ -358,7 +358,7 @@ dialog[open] {
     border: 1px solid var(--border);
     color: var(--muted);
     background: var(--elevated);
-    border-radius: 5px;
+    border-radius: var(--radius);
     cursor: pointer;
 }
 
@@ -397,7 +397,7 @@ dialog[open] {
     color: var(--text);
     border: 1px solid var(--border);
     padding: 0.25rem 1rem;
-    border-radius: 5px;
+    border-radius: var(--radius);
     &:focus-visible {
         outline: transparent;
     }

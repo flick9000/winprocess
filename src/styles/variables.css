@@ -11,6 +11,8 @@
     --font-sm: 12px;
     --font-base: 14px;
     --font-xl: 24px;
+
+    --radius: 5px;
 }
 
 @media (prefers-color-scheme: light) {
