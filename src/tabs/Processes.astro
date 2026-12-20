@@ -395,13 +395,10 @@ const tableHeader = [
         const rowsHtml = sortedProcesses
             .map((p) => {
                 const cachedIcon = p.exe_path ? iconCache.get(p.exe_path) : undefined;
-
                 const cachedRule = p.exe_path ? ruleCache.get(p.exe_path) : undefined;
 
                 return `
-                
-
-        <tr class="process" data-name="${p.name}" data-path="${p.exe_path}" data-pid="${p.pid}">
+        <tr class="process" data-name="${p.name}" data-path="${p.exe_path ?? ""}" data-pid="${p.pid}">
           <td>
             <div class="name">
               <img width="20px" height="20px" class="process-icon" src="${cachedIcon ?? "/process.svg"}" alt="" />
@@ -513,8 +510,8 @@ const tableHeader = [
 
             if (!pid || !name || !path) return;
             currentPid = Number(pid);
-            currentName = String(name);
-            currentPath = String(path);
+            currentName = name;
+            currentPath = path || null;
 
             const processName = document.getElementById("processName");
             if (processName) {
@@ -574,8 +571,8 @@ const tableHeader = [
                     "#processAffinityDialog",
                 ) as HTMLDialogElement;
                 affinityDialog.dataset.pid = String(currentPid);
-                affinityDialog.dataset.name = String(currentName);
-                affinityDialog.dataset.path = String(currentPath);
+                affinityDialog.dataset.name = currentName ?? "";
+                affinityDialog.dataset.path = currentPath ?? "";
                 affinityDialog.dispatchEvent(new Event("open"));
             });
 
