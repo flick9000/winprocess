@@ -210,19 +210,19 @@ export const toggleStartupEntry = async (
             await shell.execute();
         }
 
-        async function disableEntry(path: string) {
+        async function disableEntry() {
             const args = [
                 ...powershellArgs,
-                `Move-Item -Path "${path}" -Destination "${disabledFolder}" -Force`,
+                `Move-Item -Path "${command}" -Destination "${disabledFolder}" -Force`,
             ];
             const shell = Command.create("powershell", args);
             await shell.execute();
         }
 
-        async function enableEntry(path: string) {
+        async function enableEntry() {
             const args = [
                 ...powershellArgs,
-                `Move-Item -Path "${path}" -Destination "${parentPath}" -Force`,
+                `Move-Item -Path "${command}" -Destination "${parentPath}" -Force`,
             ];
             const shell = Command.create("powershell", args);
             await shell.execute();
@@ -230,22 +230,18 @@ export const toggleStartupEntry = async (
 
         if (state === "true") {
             await createDisabledFolder();
-            await disableEntry(command);
-        }
-
-        if (
-            command.includes("WinProcessDisabled") ||
-            (command.includes("AutorunsDisabled") && state === "false")
-        ) {
-            await enableEntry(command);
+            await disableEntry();
+        } else {
+            await enableEntry();
         }
     }
 
     if (source == "Registry" && registry) {
         async function createDisabledKey(path: string) {
+            const disabledKey = `${formatRegistryPath(path)}\\WinProcessDisabled`;
             const args = [
                 ...powershellArgs,
-                `if (!(Test-Path "${path}")) { New-Item -Path "${formatRegistryPath(path)}\\WinProcessDisabled" -Force } `,
+                `if (!(Test-Path "${disabledKey}")) { New-Item -Path "${disabledKey}" -Force } `,
             ];
             const shell = Command.create("powershell", args);
             await shell.execute();
@@ -263,7 +259,7 @@ export const toggleStartupEntry = async (
         if (state === "true") {
             await createDisabledKey(registry);
             await regDel(registry, name);
-            await regAdd(registry + "\\WinProcessDisabled", name, command);
+            await regAdd(`${registry}\\WinProcessDisabled`, name, command);
         }
 
         if (registry.includes("WinProcessDisabled") && state === "false") {
