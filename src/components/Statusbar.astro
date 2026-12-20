@@ -55,11 +55,12 @@
             const stats = await invoke<SystemStats>("get_system_stats");
             const cpuUsage = stats.cpu_usage.toFixed(1);
             const ramPercentage = stats.ram_percentage.toFixed(1);
-            const uptimeTime = new Date(stats.uptime * 1000).toISOString().slice(11, 19);
+            const time = new Date(stats.uptime * 1000).toISOString().slice(11, 19);
+            const days = Math.floor(stats.uptime / 86400);
 
             cpu.textContent = `${cpuUsage}%`;
             ram.textContent = `${ramPercentage}%`;
-            uptime.textContent = uptimeTime;
+            uptime.textContent = days > 0 ? `${days}d ${time}` : time;
         } catch (e) {
             console.error(e);
         }
