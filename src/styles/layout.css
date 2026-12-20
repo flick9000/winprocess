@@ -1,0 +1,83 @@
+.content {
+    margin-left: 225px !important;
+    padding: 1.5rem;
+    transition: none;
+}
+
+.content.expanded {
+    margin-left: 70px !important;
+}
+
+.content-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.content-header h1 {
+    font-weight: 400;
+}
+
+.content-header span {
+    color: var(--text);
+}
+
+.content-title {
+    color: var(--text);
+    font-size: var(--font-xl);
+    margin-top: 0.25rem;
+}
+
+.tab-content.active {
+    animation: slide-in 0.2s ease-out;
+}
+
+.tab-content.active::-webkit-scrollbar {
+    display: none;
+}
+
+.tab-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.25rem;
+}
+
+.tab-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tab-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    padding: 0.5rem 0.75rem;
+    font-weight: 400;
+    cursor: pointer;
+    border-radius: var(--radius);
+}
+
+.tab-button:hover {
+    background-color: var(--hover);
+}
+
+.tab-button:hover svg {
+    rotate: 90deg;
+}
+
+.tab-button img {
+    width: 16px;
+    height: 16px;
+}
+
+#process-list,
+#task-list,
+#rules-list,
+#startup-list {
+    max-height: calc(100vh - 184px);
+    overflow-y: auto !important;
+    transition: none;
+}

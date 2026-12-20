@@ -3,14 +3,6 @@
         background-color: var(--elevated) !important;
     }
 
-    .menu-item {
-        background-color: var(--elevated) !important;
-    }
-
-    .menu-item:hover {
-        background-color: var(--hover) !important;
-    }
-
     .menu img {
         filter: invert(34%) sepia(0%) saturate(343%) hue-rotate(222deg) brightness(27%)
             contrast(82%) !important;
@@ -60,6 +52,12 @@
     cursor: pointer;
     z-index: 999;
     transition: none;
+}
+
+@media (prefers-color-scheme: light) {
+    .menu-item {
+        background-color: var(--elevated) !important;
+    }
 }
 
 .menu-item button {
@@ -122,6 +120,12 @@
 
 .menu-item:hover {
     background-color: var(--border);
+}
+
+@media (prefers-color-scheme: light) {
+    .menu-item:hover {
+        background-color: var(--hover) !important;
+    }
 }
 
 .menu-item.disabled:hover {

@@ -1,0 +1,111 @@
+dialog {
+    display: none;
+    position: fixed;
+    opacity: 0;
+    min-width: 100%;
+    min-height: 100%;
+    inset: 0;
+    overflow-y: hidden;
+    background: rgba(0, 0, 0, 0.5);
+    border: transparent;
+    transition-behavior: allow-discrete;
+    transition-duration: 0.1s;
+}
+
+@media (prefers-color-scheme: light) {
+    dialog {
+        background: rgba(0, 0, 0, 0.25) !important;
+    }
+}
+
+dialog[open] {
+    display: flex;
+    opacity: 1;
+
+    @starting-style {
+        opacity: 0;
+    }
+}
+
+.modal-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-flow: 1;
+    margin: auto;
+    background: var(--background);
+    text-wrap: pretty;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: var(--radius);
+    width: clamp(300px, 50vw, 600px);
+    min-height: fit-content;
+}
+
+#ruleFileDialog {
+    min-width: 120px;
+    height: 32px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--elevated);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h1 {
+    font-size: var(--font-xl);
+    color: var(--text);
+    line-height: 1;
+}
+
+.modal-header .close {
+    cursor: pointer;
+}
+
+.modal-cores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0 1rem;
+}
+
+.modal-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 1.5rem;
+}
+
+.modal-buttons button {
+    min-width: fit-content;
+    background: var(--elevated);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.25rem 1rem;
+    border-radius: var(--radius);
+    &:focus-visible {
+        outline: transparent;
+    }
+    &:hover {
+        background: var(--hover);
+        cursor: pointer;
+    }
+}
+
+.modal-buttons button.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.modal-input {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}

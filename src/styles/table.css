@@ -1,0 +1,73 @@
+.name {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text);
+}
+
+.cpu {
+    color: var(--text);
+}
+
+td {
+    overflow: hidden;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+    max-width: clamp(100px, 30vw, 300px);
+}
+
+.name img {
+    max-width: 20px;
+    pointer-events: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    z-index: 999 !important;
+}
+
+thead th {
+    cursor: pointer;
+    text-wrap: nowrap;
+    background-color: var(--background);
+    color: var(--muted);
+    font-weight: 500;
+}
+
+td,
+th {
+    padding: 8px;
+    text-align: left;
+}
+
+tr {
+    transition: none;
+}
+
+tr.selected {
+    background: var(--hover);
+}
+
+tr:not(tr:has(th)):hover {
+    background-color: var(--hover);
+}
+
+td:first-child {
+    border-radius: var(--radius) 0 0 var(--radius) !important;
+}
+
+td:last-child {
+    border-radius: 0 var(--radius) var(--radius) 0 !important;
+}
+
+.arrow {
+    opacity: 0;
+    display: inline-block;
+    margin-left: 0.25rem;
+}
