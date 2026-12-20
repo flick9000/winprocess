@@ -31,8 +31,8 @@ const cpuCores = getCpuCoresArray();
 </dialog>
 
 <script>
-    import { getCpuAffinity, bitmaskToCpuArray } from "../utils/scripts";
     import { LazyStore } from "@tauri-apps/plugin-store";
+    import { getCpuAffinity, bitmaskToCpuArray } from "../utils/scripts";
 
     const always = new LazyStore("always.json");
 
@@ -62,27 +62,25 @@ const cpuCores = getCpuCoresArray();
         name = affinityDialog.dataset.name;
         path = affinityDialog.dataset.path;
         type = affinityDialog.dataset.type;
-
         if (!name || !path || !type) return;
+
         nameHeader.textContent = name;
 
         affinityDialog.showModal();
 
-        const rule = (await always.get(`${name}_cpu_affinity`)) as Rule;
-        if (rule && rule.value) {
-            affinity = Number(rule.value);
-            coresArray = bitmaskToCpuArray(affinity) ?? [];
-            checkedCores = coresArray;
+        const rule = (await always.get(`${name}_cpu_affinity`)) as Rule | undefined;
+        affinity = Number(rule?.value ?? 0);
+        coresArray = bitmaskToCpuArray(affinity) ?? [];
+        checkedCores = coresArray;
 
-            cpuCheckboxes.forEach((checkbox) => {
-                const coreIndex = Number(checkbox.id.split("-")[1]);
-                if (coresArray.includes(coreIndex)) {
-                    checkbox.checked = true;
-                } else {
-                    checkbox.checked = false;
-                }
-            });
-        }
+        cpuCheckboxes.forEach((checkbox) => {
+            const coreIndex = Number(checkbox.id.split("-")[1]);
+            if (coresArray.includes(coreIndex)) {
+                checkbox.checked = true;
+            } else {
+                checkbox.checked = false;
+            }
+        });
     });
 
     let checkedCores = [] as number[];

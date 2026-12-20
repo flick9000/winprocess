@@ -38,8 +38,8 @@ const cpuCores = getCpuCoresArray();
 
 <script>
     import { invoke } from "@tauri-apps/api/core";
-    import { getCpuAffinity, bitmaskToCpuArray, setProcessAffinity } from "../utils/scripts";
     import { LazyStore } from "@tauri-apps/plugin-store";
+    import { getCpuAffinity, bitmaskToCpuArray, setProcessAffinity } from "../utils/scripts";
 
     const always = new LazyStore("always.json");
 
@@ -87,11 +87,9 @@ const cpuCores = getCpuCoresArray();
             pid: pid,
         });
 
-        affinity = Number(process.affinity);
-        if (affinity) {
-            coresArray = bitmaskToCpuArray(affinity) ?? [];
-            checkedCores = coresArray;
-        }
+        affinity = Number(process.affinity ?? 0);
+        coresArray = bitmaskToCpuArray(affinity) ?? [];
+        checkedCores = coresArray;
 
         cpuCheckboxes.forEach((checkbox) => {
             const coreIndex = Number(checkbox.id.split("-")[1]);
