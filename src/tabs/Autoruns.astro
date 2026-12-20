@@ -32,11 +32,11 @@ const tableHeader = [
     import { invoke } from "@tauri-apps/api/core";
     import { Command } from "@tauri-apps/plugin-shell";
     import { powershellArgs, toggleStartupEntry, regDel } from "@/utils/scripts";
-    import { updateSortIndicators } from "@/utils/sort";
-    import { searchFilter } from "@/utils/search";
-    import { setMenuPosition } from "@/utils/menu";
+    import { updateSortIndicators } from "@/utils/sortTable";
+    import { searchFilter } from "@/utils/searchFilter";
+    import { setMenuPosition } from "@/utils/menuPosition";
     import { fetchAndApplyIcon } from "@/utils/icons";
-    import { initKeyboardNavigation } from "@/utils/kbnavigation";
+    import { initKeyboardNavigation } from "@/utils/keyboardNavigation";
 
     interface StartupEntry {
         name: string;

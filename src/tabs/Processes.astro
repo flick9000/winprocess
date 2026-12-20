@@ -1,7 +1,7 @@
 ---
 import MenuItem from "@/components/MenuItem.astro";
 import TableHead from "@/components/TableHead.astro";
-import { STATIC_MENUS } from "@/utils/menu";
+import { STATIC_MENUS } from "@/utils/menuPosition";
 import {
     ArrowDown10,
     Ban,
@@ -113,10 +113,10 @@ const tableHeader = [
 <script>
     import { invoke } from "@tauri-apps/api/core";
     import { LazyStore } from "@tauri-apps/plugin-store";
-    import { updateSortIndicators } from "@/utils/sort";
-    import { searchFilter } from "@/utils/search";
-    import { setMenuPosition } from "@/utils/menu";
-    import { loadPowerPlans } from "@/utils/powerplans";
+    import { updateSortIndicators } from "@/utils/sortTable";
+    import { searchFilter } from "@/utils/searchFilter";
+    import { setMenuPosition } from "@/utils/menuPosition";
+    import { loadPowerPlans } from "@/utils/loadPowerPlans";
 
     import {
         formatAffinity,
@@ -136,7 +136,7 @@ const tableHeader = [
         restartProcess,
     } from "@/utils/scripts";
     import { fetchAndApplyIcon } from "@/utils/icons";
-    import { initKeyboardNavigation } from "@/utils/kbnavigation";
+    import { initKeyboardNavigation } from "@/utils/keyboardNavigation";
 
     const always = new LazyStore("always.json");
 

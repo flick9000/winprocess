@@ -28,16 +28,12 @@ const tableHeader = [
 
 <script>
     import { invoke } from "@tauri-apps/api/core";
-    import { updateSortIndicators } from "@/utils/sort";
-    import { searchFilter } from "@/utils/search";
-    import { setMenuPosition } from "@/utils/menu";
+    import { updateSortIndicators } from "@/utils/sortTable";
+    import { searchFilter } from "@/utils/searchFilter";
+    import { setMenuPosition } from "@/utils/menuPosition";
 
-    import {
-        toggleScheduledTask,
-        deleteScheduledTask,
-        actionScheduledTask,
-    } from "@/utils/scripts";
-    import { initKeyboardNavigation } from "@/utils/kbnavigation";
+    import { toggleScheduledTask, deleteScheduledTask, actionScheduledTask } from "@/utils/scripts";
+    import { initKeyboardNavigation } from "@/utils/keyboardNavigation";
 
     interface ScheduledTaskInfo {
         name: string;
