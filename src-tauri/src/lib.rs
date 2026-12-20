@@ -107,7 +107,7 @@ fn enable_privilege(name: &str) -> WinResult<()> {
 static ICONS: LazyLock<Mutex<HashMap<(String, Option<u64>), Option<String>>>> =
     LazyLock::new(Default::default);
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_process_icon(exe_path: String) -> Option<String> {
     let mtime = std::fs::metadata(&exe_path)
         .and_then(|m| m.modified())
@@ -435,7 +435,7 @@ fn reset_process_cache(state: State<AppState>) {
     state.static_cache.lock().unwrap().clear();
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_process_list(state: State<AppState>) -> Vec<ProcessInfo> {
     let mut sys = state.sys.lock().unwrap();
     sys.refresh_processes_specifics(ProcessesToUpdate::All, true, refresh_kind());
@@ -467,7 +467,7 @@ fn get_process_list(state: State<AppState>) -> Vec<ProcessInfo> {
         .collect()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_process_by_pid(pid: i32, state: State<AppState>) -> Option<ProcessInfo> {
     let id = Pid::from_u32(pid as u32);
     let mut sys = state.sys.lock().unwrap();
@@ -576,7 +576,7 @@ fn read_startup_folder(path: &str, source: &str) -> Vec<StartupEntry> {
     out
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_startup_entries() -> Vec<StartupEntry> {
     const RUN: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
     const ONCE: &str = r"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce";
@@ -794,12 +794,12 @@ async fn query_tasks(force: bool) -> Tasks {
         .map_err(|e| e.to_string())??
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 async fn get_scheduled_tasks() -> Tasks {
     query_tasks(false).await
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 async fn refresh_scheduled_tasks() -> Tasks {
     query_tasks(true).await
 }
@@ -814,7 +814,7 @@ struct SystemStats {
     os_name: String,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_system_stats(state: State<AppState>) -> SystemStats {
     let mut sys = state.sys.lock().unwrap();
     sys.refresh_cpu_usage();
@@ -841,7 +841,7 @@ struct PowerPlan {
     active: bool,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_power_plans() -> Vec<PowerPlan> {
     let Ok(out) = Command::new("powercfg")
         .arg("/list")
@@ -1014,7 +1014,7 @@ fn existing_task(folder: &ITaskFolder) -> WinResult<Option<IRegisteredTask>> {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn enable_autostart() -> Result<(), String> {
     let exe = std::env::current_exe()
         .map_err(|e| e.to_string())?
