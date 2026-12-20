@@ -865,10 +865,7 @@ const tableHeader = [
 
     tabs.forEach((tab) => {
         tab.addEventListener("click", async () => {
-            // @ts-ignore
-            if (globalThis.currentTab !== 0) {
-                clearInterval(interval);
-            }
+            clearInterval(interval);
             // @ts-ignore
             if (globalThis.currentTab === 0) {
                 interval = setInterval(loadProcesses, polling ?? 2000);
