@@ -15,15 +15,15 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.0.5", features = [] }
+tauri-build = { version = "2.6.3", features = [] }
 
 [dependencies]
 serde_json = "1.0"
 rayon = "1"
 serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
-tauri = { version = "2.3.1", features = [ "tray-icon" ] }
-tauri-plugin-log = "2.0.0-rc"
+tauri = { version = "2.11.6", features = [ "tray-icon" ] }
+tauri-plugin-log = "2.9.2"
 tauri-plugin-os = "2"
 sysinfo = "0.36.1"
 windows = { version = "0.61.3", features = [
@@ -39,7 +39,7 @@ base64 = "0.22.1"
 winreg = "0.56.0"
 tauri-plugin-shell = "2"
 tauri-plugin-store = "2"
-chrono = "0.4.45"
+chrono = "0.4.46"
 tauri-plugin-dialog = "2"
 tauri-plugin-process = "2"
 
