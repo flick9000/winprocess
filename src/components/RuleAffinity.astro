@@ -1,5 +1,5 @@
 ---
-import { getCpuCoresArray } from "@/utils/scripts";
+import { getCpuCoresArray } from "@/lib/affinity";
 import { X } from "@lucide/astro";
 
 const cpuCores = getCpuCoresArray();
@@ -32,7 +32,7 @@ const cpuCores = getCpuCoresArray();
 
 <script>
     import { LazyStore } from "@tauri-apps/plugin-store";
-    import { getCpuAffinity, bitmaskToCpuArray } from "@/utils/scripts";
+    import { getCpuAffinity, bitmaskToCpuArray } from "@/lib/affinity";
 
     const always = new LazyStore("always.json");
 

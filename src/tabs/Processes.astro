@@ -118,8 +118,8 @@ const tableHeader = [
     import { setMenuPosition } from "@/utils/menuPosition";
     import { loadPowerPlans } from "@/utils/loadPowerPlans";
 
+    import { formatAffinity, setProcessAffinity, bitmaskToCpuArray } from "@/lib/affinity";
     import {
-        formatAffinity,
         setCpuPriority,
         setIOPriority,
         setMemoryPriority,
@@ -129,12 +129,10 @@ const tableHeader = [
         toggleEfficiencyMode,
         locateProcess,
         setPowerPlan,
-        getProcessRulesShortcut,
-        setProcessAffinity,
-        bitmaskToCpuArray,
         setGPUPreference,
         restartProcess,
-    } from "@/utils/scripts";
+    } from "@/lib/process";
+    import { getProcessRulesShortcut } from "@/lib/rules";
     import { fetchAndApplyIcon } from "@/utils/fetchIcon";
     import { initKeyboardNavigation } from "@/utils/keyboardNavigation";
 
