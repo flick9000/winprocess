@@ -6,7 +6,7 @@ interface PowerPlan {
     active: boolean;
 }
 
-async function getPowerPlans() {
+export async function getPowerPlans() {
     const shell = await Command.create("powercfg", "/list").execute();
     const output = shell.stdout;
 

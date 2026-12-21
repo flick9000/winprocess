@@ -4,19 +4,19 @@ function formatRegistryPath(registry: string) {
     return registry.replace(/^(HKCU|HKLM|HKCR|HKU|HKCC)(?!:)/i, "$1:");
 }
 
-export const regDel = async (path: string, item: string) => {
+export async function regDel(path: string, item: string) {
     await runPowerShell(
         `Remove-ItemProperty -Path "${formatRegistryPath(path)}" -Name "${item}" -Force`,
     );
-};
+}
 
-export const toggleStartupEntry = async (
+export async function toggleStartupEntry(
     name: string | null,
     source: string | null,
     registry: string | null,
     command: string | null,
     state: string | null,
-) => {
+) {
     if (!name || !source || !command || !state) return;
 
     if (source == "User Folder") {
@@ -92,4 +92,4 @@ export const toggleStartupEntry = async (
             );
         }
     }
-};
+}

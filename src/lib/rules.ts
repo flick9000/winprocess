@@ -1,6 +1,6 @@
 import { formatAffinity } from "./affinity";
 
-export const getProcessRulesShortcut = async (process: { name: string }, always: any) => {
+export async function getProcessRulesShortcut(process: { name: string }, always: any) {
     let rules = [];
     const allRules = await always.keys();
     const itemRules = allRules.filter((rule: string) => rule.startsWith(`${process.name}_`));
@@ -36,4 +36,4 @@ export const getProcessRulesShortcut = async (process: { name: string }, always:
         (entry): entry is { key: string; type: string; value: string } => entry !== null,
     );
     return rules;
-};
+}

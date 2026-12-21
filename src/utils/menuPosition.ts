@@ -55,7 +55,7 @@ export const STATIC_MENUS = {
     ],
 };
 
-export const setMenuPosition = async (menuElement: HTMLElement | null, event: MouseEvent) => {
+export async function setMenuPosition(menuElement: HTMLElement | null, event: MouseEvent) {
     event.preventDefault();
     if (!menuElement) return;
 
@@ -79,4 +79,4 @@ export const setMenuPosition = async (menuElement: HTMLElement | null, event: Mo
     menuElement.style.top = `${y}px`;
 
     menuElement.classList.add("active");
-};
+}
