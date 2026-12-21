@@ -6,6 +6,44 @@ const { tab } = Astro.props;
     <slot />
 </div>
 
+<script>
+    const tabs = document.querySelectorAll(".sidebar-entry");
+    const contents = document.querySelectorAll(".tab-content");
+    const title = document.getElementById("content-header");
+
+    if (!(globalThis as any).currentTab) {
+        (globalThis as any).currentTab;
+    }
+
+    if (!(globalThis as any).pollingRate) {
+        (globalThis as any).pollingRate;
+    }
+
+    if (tabs.length > 0 && contents.length > 0) {
+        tabs[0].classList.add("active");
+        contents[0].classList.add("active");
+        title!.textContent = tabs[0].textContent || "WinProcess";
+    }
+
+    contents.forEach((content, index) => {
+        if (index !== 0) {
+            content.classList.remove("active");
+        }
+    });
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => {
+            tabs.forEach((t) => t.classList.remove("active"));
+            contents.forEach((c) => c.classList.remove("active"));
+
+            tab.classList.add("active");
+            contents[index].classList.add("active");
+            title!.textContent = tab.textContent;
+            (globalThis as any).currentTab = index;
+        });
+    });
+</script>
+
 <style>
     .tab-content {
         display: none;

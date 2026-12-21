@@ -53,6 +53,15 @@ import {
     </div>
 </div>
 
+<script>
+    document.querySelector(".collapse")?.addEventListener("click", () => {
+        const sidebar = document.querySelector(".sidebar");
+        const content = document.querySelector(".content");
+        sidebar?.classList.toggle("collapsed");
+        content?.classList.toggle("expanded");
+    });
+</script>
+
 <style>
     @media (prefers-color-scheme: light) {
         .sidebar-entry.active {
