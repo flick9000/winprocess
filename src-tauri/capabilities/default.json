@@ -40,6 +40,16 @@
                     "name": "cmd",
                     "cmd": "cmd.exe",
                     "args": true
+                },
+                {
+                    "name": "where",
+                    "cmd": "where.exe",
+                    "args": true
+                },
+                {
+                    "name": "explorer",
+                    "cmd": "explorer.exe",
+                    "args": true
                 }
             ]
         },
@@ -64,6 +74,11 @@
                 {
                     "name": "where",
                     "cmd": "where.exe",
+                    "args": true
+                },
+                {
+                    "name": "explorer",
+                    "cmd": "explorer.exe",
                     "args": true
                 }
             ]

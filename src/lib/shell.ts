@@ -11,7 +11,12 @@ export let powershellArgs = [
     "-Command",
 ];
 
-export const runPowerShell = async (command: string) => {
-    const shell = Command.create("powershell", [...powershellArgs, command]);
-    await shell.execute();
-};
+export async function runPowerShell(command: string) {
+    const result = await Command.create("powershell", [...powershellArgs, command]).execute();
+    return result;
+}
+
+export async function runCommand(command: string, parameters: string[]) {
+    const result = await Command.create(command, parameters).execute();
+    return result;
+}

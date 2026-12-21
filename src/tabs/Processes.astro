@@ -622,8 +622,8 @@ const tableHeader = [
         document
             .querySelector(".menu-item:has(#processLocate)")
             ?.addEventListener("click", async () => {
-                if (!currentPid) return;
-                locateProcess(currentPid);
+                if (!currentPath) return;
+                locateProcess(currentPath);
             });
 
         document
