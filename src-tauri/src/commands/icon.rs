@@ -9,8 +9,8 @@ use windows::{
     core::PCWSTR,
     Win32::{
         Graphics::Gdi::{
-            CreateCompatibleDC, DeleteDC, DeleteObject, GetDIBits, BITMAPINFO, BITMAPINFOHEADER,
-            DIB_RGB_COLORS,
+            CreateCompatibleDC, DeleteDC, DeleteObject, GetDIBits, GetObjectW, BITMAP, BITMAPINFO,
+            BITMAPINFOHEADER, DIB_RGB_COLORS,
         },
         UI::{
             Shell::ExtractIconExW,
@@ -46,43 +46,57 @@ unsafe fn extract_icon(path: &str) -> Option<String> {
         return None;
     }
     let mut info = ICONINFO::default();
-    let mut px = vec![0u8; 32 * 32 * 4];
-    let mut lines = 0;
-    if GetIconInfo(icon, &mut info).is_ok() {
-        let hdc = CreateCompatibleDC(None);
-        let mut bmi = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER {
-                biSize: size_of::<BITMAPINFOHEADER>() as u32,
-                biWidth: 32,
-                biHeight: -32,
-                biPlanes: 1,
-                biBitCount: 32,
-                ..Default::default()
-            },
-            ..Default::default()
-        };
-        lines = GetDIBits(
-            hdc,
-            info.hbmColor,
-            0,
-            32,
-            Some(px.as_mut_ptr().cast()),
-            &mut bmi,
-            DIB_RGB_COLORS,
-        );
-        let _ = (
-            DeleteDC(hdc),
-            DeleteObject(info.hbmColor.into()),
-            DeleteObject(info.hbmMask.into()),
-        );
+    if GetIconInfo(icon, &mut info).is_err() {
+        DestroyIcon(icon).ok();
+        return None;
     }
+    let mut bmp = BITMAP::default();
+    let (width, height) = if GetObjectW(
+        info.hbmColor.into(),
+        size_of::<BITMAP>() as i32,
+        Some((&mut bmp as *mut BITMAP).cast()),
+    ) != 0
+        && bmp.bmWidth > 0
+        && bmp.bmHeight > 0
+    {
+        (bmp.bmWidth, bmp.bmHeight)
+    } else {
+        (32, 32)
+    };
+    let mut px = vec![0u8; width as usize * height as usize * 4];
+    let hdc = CreateCompatibleDC(None);
+    let mut bmi = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: width,
+            biHeight: -height,
+            biPlanes: 1,
+            biBitCount: 32,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let lines = GetDIBits(
+        hdc,
+        info.hbmColor,
+        0,
+        height as u32,
+        Some(px.as_mut_ptr().cast()),
+        &mut bmi,
+        DIB_RGB_COLORS,
+    );
+    let _ = (
+        DeleteDC(hdc),
+        DeleteObject(info.hbmColor.into()),
+        DeleteObject(info.hbmMask.into()),
+    );
     DestroyIcon(icon).ok();
     if lines == 0 {
         return None;
     }
     px.chunks_exact_mut(4).for_each(|c| c.swap(0, 2));
     let mut png = Vec::new();
-    image::RgbaImage::from_raw(32, 32, px)?
+    image::RgbaImage::from_raw(width as u32, height as u32, px)?
         .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
         .ok()?;
     Some(format!("data:image/png;base64,{}", STANDARD.encode(png)))
