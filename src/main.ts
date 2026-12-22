@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { checkAndUpdate } from "./utils/checkAndUpdate";
+import { checkAndUpdate } from "@/utils/checkUpdates";
 
 checkAndUpdate();
 
