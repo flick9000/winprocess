@@ -3,11 +3,11 @@ import Select from "@/components/Select.astro";
 import { Rocket, Timer, RotateCw, Coffee, Globe } from "@lucide/astro";
 
 const pollings = [
-    { value: "1", label: "1s" },
-    { value: "2", label: "2s" },
-    { value: "3", label: "3s" },
-    { value: "5", label: "5s" },
-    { value: "10", label: "10s" },
+    { value: "1000", label: "1s" },
+    { value: "2000", label: "2s" },
+    { value: "3000", label: "3s" },
+    { value: "5000", label: "5s" },
+    { value: "10000", label: "10s" },
 ];
 ---
 
@@ -33,7 +33,7 @@ const pollings = [
                 <p>Sets how often the app checks for changes in processes.</p>
             </div>
         </div>
-        <Select id="polling" name="Polling rate" options={pollings} defaultValue="2" />
+        <Select id="polling" name="Polling rate" options={pollings} defaultValue="2000" />
     </div>
     <div class="setting">
         <div class="setting-left">
@@ -75,83 +75,89 @@ const pollings = [
     const settings = new LazyStore("settings.json");
     const always = new LazyStore("always.json");
 
-    async function initPollingSetting() {
-        const hiddenInput = document.getElementById("polling") as HTMLInputElement | null;
-        if (!hiddenInput) return;
+    async function setDefaults() {
+        const polling = await settings.get("polling");
+        const startup = await settings.get("startup");
+        if (polling === undefined) {
+            await settings.set("polling", 2000);
+        }
+        if (startup === undefined) {
+            try {
+                await invoke("enable_autostart");
+                await settings.set("startup", true);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+    }
 
-        const container = hiddenInput.closest(".custom-select-container");
-        if (!container) return;
+    const startupCheckbox = document.getElementById("launchAtStartup") as HTMLInputElement;
+    async function initStartup() {
+        const isStartupEnabled = await invoke("is_autostart_enabled");
+        console.log(isStartupEnabled);
+        if (isStartupEnabled) {
+            settings.set("startup", true);
+            startupCheckbox.checked = true;
+        }
+    }
 
-        const selectedValueEl = container.querySelector(".selected-value");
-        const options = container.querySelectorAll(".select-option");
-
-        const savedValue: number | undefined = await settings.get("polling");
-
+    const pollingSelect = document.getElementById("polling") as HTMLInputElement;
+    async function initPolling() {
+        const savedValue = await settings.get("polling");
         if (savedValue) {
-            const formattedValue = (savedValue / 1000).toString();
+            const container = document.getElementById("polling-container");
+            const options = container?.querySelectorAll(".select-option");
+            if (!container || !options) return;
 
-            const targetOption = Array.from(options).find(
-                (opt) => opt.getAttribute("data-value") === formattedValue,
+            const savedOption = Array.from(options).find(
+                (option) => option.getAttribute("data-value") == savedValue,
             );
+            const selectedValue = container?.querySelector(".selected-value");
+            const label = savedOption?.querySelector("span")?.textContent;
 
-            if (!targetOption) return;
-
-            const label = targetOption.querySelector("span")?.textContent?.trim() || "";
-
-            hiddenInput.value = formattedValue;
-
-            if (selectedValueEl) {
-                selectedValueEl.textContent = label;
+            if (selectedValue && label) {
+                selectedValue.textContent = label;
             }
 
             options.forEach((opt) => {
-                const isTarget = opt === targetOption;
+                const isTarget = opt === savedOption;
                 opt.setAttribute("aria-selected", isTarget ? "true" : "false");
                 opt.classList.toggle("selected", isTarget);
             });
-
-            // @ts-ignore
-            globalThis.pollingRate = savedValue;
-        } else {
-            // @ts-ignore
-            globalThis.pollingRate = parseInt(hiddenInput.value, 10) * 1000;
         }
-
-        hiddenInput.addEventListener("change", async () => {
-            const newRate = parseInt(hiddenInput.value, 10) * 1000;
-            // @ts-ignore
-            globalThis.pollingRate = newRate;
-            await settings.set("polling", newRate);
-        });
     }
 
-    document.addEventListener("DOMContentLoaded", async () => {
-        initPollingSetting();
+    async function initSettings() {
+        await setDefaults();
+        await initStartup();
+        await initPolling();
+    }
 
-        const isStartupEnabled = await invoke("is_autostart_enabled");
-        const checkbox = document.getElementById("launchAtStartup") as HTMLInputElement;
+    initSettings();
 
-        if (isStartupEnabled === true) {
-            checkbox.checked = true;
+    pollingSelect?.addEventListener("change", async () => {
+        const value = pollingSelect.value;
+        if (value) {
+            await settings.set("polling", Number(value));
         }
+    });
 
-        checkbox.addEventListener("change", async () => {
-            if (checkbox.checked) {
-                await invoke("enable_autostart");
-                await settings.set("startup", true);
-            } else {
-                await invoke("disable_autostart");
-                await settings.set("startup", false);
-            }
-        });
+    startupCheckbox?.addEventListener("change", async () => {
+        if (startupCheckbox.checked) {
+            await invoke("enable_autostart");
+            await settings.set("startup", true);
+        } else {
+            await invoke("disable_autostart");
+            await settings.set("startup", false);
+        }
+    });
 
-        const resetButton = document.getElementById("resetButton");
-        resetButton?.addEventListener("click", async () => {
-            const tabs = document.querySelectorAll(".sidebar-entry");
-            await settings.clear();
-            await always.clear();
-            (tabs[0] as HTMLButtonElement).click();
-        });
+    const resetButton = document.getElementById("resetButton");
+    resetButton?.addEventListener("click", async () => {
+        await settings.clear();
+        await always.clear();
+        await setDefaults();
+        window.location.reload();
     });
 </script>
 

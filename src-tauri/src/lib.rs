@@ -78,19 +78,8 @@ pub fn run() {
                 }
             }
 
-            // first-time default settings
-            let settings = app.store("settings.json")?;
+            app.store("settings.json")?;
             app.store("always.json")?;
-            if settings.get("startup").is_none() {
-                match enable_autostart() {
-                    Ok(_) => settings.set("startup", true),
-                    Err(err) => eprintln!("Failed to enable autostart: {err}"),
-                }
-            }
-            if settings.get("polling").is_none() {
-                settings.set("polling", 2000);
-            }
-            settings.save()?;
 
             spawn_rule_engine(app.handle().clone());
 
