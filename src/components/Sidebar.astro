@@ -55,10 +55,8 @@ import {
 
 <script>
     document.querySelector(".collapse")?.addEventListener("click", () => {
-        const sidebar = document.querySelector(".sidebar");
-        const content = document.querySelector(".content");
-        sidebar?.classList.toggle("collapsed");
-        content?.classList.toggle("expanded");
+        document.querySelector(".sidebar")?.classList.toggle("collapsed");
+        document.querySelector(".content")?.classList.toggle("expanded");
     });
 </script>
 

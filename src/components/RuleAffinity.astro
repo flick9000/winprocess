@@ -73,34 +73,27 @@ const cpuCores = getCpuCoresArray();
         coresArray = bitmaskToCpuArray(affinity) ?? [];
         checkedCores = coresArray;
 
-        cpuCheckboxes.forEach((checkbox) => {
-            const coreIndex = Number(checkbox.id.split("-")[1]);
-            if (coresArray.includes(coreIndex)) {
-                checkbox.checked = true;
-            } else {
-                checkbox.checked = false;
-            }
-        });
+        for (const [index, checkbox] of cpuCheckboxes.entries()) {
+            checkbox.checked = coresArray.includes(index);
+        }
     });
 
     let checkedCores = [] as number[];
-    cpuCheckboxes.forEach((checkbox) => {
+    for (const [index, checkbox] of cpuCheckboxes.entries()) {
         checkbox.addEventListener("change", () => {
-            const coreIndex = Number(checkbox.id.split("-")[1]);
             if (checkbox.checked) {
-                checkedCores.push(coreIndex);
+                checkedCores.push(index);
             } else {
-                checkedCores = checkedCores.filter((core) => core !== coreIndex);
+                checkedCores = checkedCores.filter((core) => core !== index);
             }
 
             applyRuleAffinity.disabled = checkedCores.length === 0 ? true : false;
             applyRuleAffinity.classList.toggle("disabled", checkedCores.length === 0);
         });
-    });
+    }
 
     applyRuleAffinity.addEventListener("click", async () => {
         const affinity = getCpuAffinity(checkedCores);
-
         await always.set(`${name}_cpu_affinity`, {
             path: path,
             type: "cpu_affinity",

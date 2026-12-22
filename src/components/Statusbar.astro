@@ -19,17 +19,12 @@
 <script>
     import { invoke } from "@tauri-apps/api/core";
     import { app } from "@tauri-apps/api";
-    const appVer = await app.getVersion();
 
     let cpu = document.getElementById("statusbar-cpu");
     let ram = document.getElementById("statusbar-ram");
     let uptime = document.getElementById("statusbar-uptime");
     let os = document.getElementById("statusbar-os");
     const version = document.getElementById("statusbar-winprocess");
-
-    if (version) {
-        version.textContent = appVer;
-    }
 
     interface SystemStats {
         cpu_usage: number;
@@ -40,14 +35,13 @@
         os_name: string;
     }
 
-    async function setOs() {
+    async function setVersionAndOs() {
+        if (!version || !os) return;
+        const appVer = await app.getVersion();
+        version.textContent = appVer;
         const stats = await invoke<SystemStats>("get_system_stats");
-        if (!os) return;
-
         os.textContent = stats.os_name;
     }
-
-    await setOs();
 
     async function updateStats() {
         try {
@@ -66,7 +60,9 @@
         }
     }
 
+    setVersionAndOs();
     updateStats();
+
     setInterval(updateStats, 1000);
 </script>
 

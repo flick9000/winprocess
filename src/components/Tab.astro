@@ -15,10 +15,6 @@ const { tab } = Astro.props;
         (globalThis as any).currentTab;
     }
 
-    if (!(globalThis as any).pollingRate) {
-        (globalThis as any).pollingRate;
-    }
-
     if (tabs.length > 0 && contents.length > 0) {
         tabs[0].classList.add("active");
         contents[0].classList.add("active");

@@ -35,11 +35,7 @@
     const exitButton = document.getElementById("exitButton");
 
     askSupportInput?.addEventListener("change", () => {
-        if (askSupportInput.checked) {
-            localStorage.setItem("askSupport", "false");
-        } else {
-            localStorage.setItem("askSupport", "true");
-        }
+        localStorage.setItem("askSupport", askSupportInput.checked ? "false" : "true");
     });
 
     coffeeButton?.addEventListener("click", () => {
