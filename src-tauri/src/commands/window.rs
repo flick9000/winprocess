@@ -7,7 +7,7 @@ pub fn create_main_window<R: Runtime>(app: &impl Manager<R>) -> tauri::Result<We
         .min_inner_size(750.0, 650.0)
         .visible(false) // shown by the frontend
         .decorations(false)
-        .browser_accelerator_keys(true)
+        .browser_accelerator_keys(false)
         .center()
         .build()
 }
