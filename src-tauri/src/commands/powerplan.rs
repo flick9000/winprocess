@@ -35,28 +35,17 @@ pub fn get_power_plans() -> Vec<PowerPlan> {
     if !out.status.success() {
         return vec![];
     }
-    String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .filter_map(|line| {
-            let (id, tail) = line
-                .trim()
-                .strip_prefix("Power Scheme GUID:")?
-                .trim()
-                .split_once(' ')?;
-            let tail = tail.trim();
-            let (tail, active) = tail
-                .strip_suffix('*')
-                .map_or((tail, false), |t| (t.trim(), true));
-            let name = tail
-                .strip_prefix('(')
-                .and_then(|s| s.strip_suffix(')'))
-                .unwrap_or(tail)
-                .trim();
-            Some(PowerPlan {
-                id: id.into(),
-                name: name.into(),
-                active,
-            })
+    let Ok(re) = regex::Regex::new(
+        r"(?i)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+\(([^)]+)\)(\s+\*)?",
+    ) else {
+        return vec![];
+    };
+    let text = String::from_utf8_lossy(&out.stdout);
+    re.captures_iter(&text)
+        .map(|caps| PowerPlan {
+            id: caps[1].to_string(),
+            name: caps[2].to_string(),
+            active: caps.get(3).is_some(),
         })
         .collect()
 }
