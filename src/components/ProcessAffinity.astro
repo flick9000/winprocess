@@ -1,7 +1,5 @@
 ---
-import { getCpuCoresArray } from "@/lib/affinity";
 import { X } from "@lucide/astro";
-const cpuCores = getCpuCoresArray();
 ---
 
 <dialog class="affinity-dialog" id="processAffinityDialog">
@@ -12,17 +10,7 @@ const cpuCores = getCpuCoresArray();
             </h1>
             <X id="closeAffinityDialog" class="close" size="24" />
         </div>
-        <div class="modal-cores">
-            {cpuCores.map((core) => (
-                <div class="checkbox-wrapper">
-                    <label class="switch">
-                        <input class="checkbox-core" id={`core-${core}`} type="checkbox" />
-                        <span class="slider" />
-                    </label>
-                    <span>Core {core}</span>
-                </div>
-            ))}
-        </div>
+        <div class="modal-cores"></div>
         <div class="modal-buttons">
             <div class="checkbox-wrapper">
                 <label class="switch">
@@ -40,6 +28,7 @@ const cpuCores = getCpuCoresArray();
     import { invoke } from "@tauri-apps/api/core";
     import { LazyStore } from "@tauri-apps/plugin-store";
     import { getCpuAffinity, bitmaskToCpuArray, setProcessAffinity } from "@/lib/affinity";
+    import { getCpuCoresArray } from "@/lib/affinity";
 
     const always = new LazyStore("always.json");
 
@@ -72,6 +61,26 @@ const cpuCores = getCpuCoresArray();
         boost: boolean | null;
         efficiency_mode: boolean | null;
     }
+
+    const coresContainer = document.querySelector(
+        "#processAffinityDialog .modal-cores",
+    ) as HTMLDivElement;
+    const cpuCores = getCpuCoresArray();
+    const coresHTML = cpuCores
+        .map((core) => {
+            return `
+            <div class="checkbox-wrapper">
+                <label class="switch">
+                    <input class="checkbox-core" id="core-${core}" type="checkbox" />
+                    <span class="slider" />
+                </label>
+                <span>Core ${core}</span>
+            </div>
+        `;
+        })
+        .join("");
+
+    coresContainer.innerHTML = coresHTML;
 
     affinityDialog.addEventListener("open", async () => {
         pid = Number(affinityDialog.dataset.pid);
