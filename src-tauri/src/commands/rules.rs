@@ -1,6 +1,7 @@
 use std::{
     collections::{HashMap, HashSet},
     ffi::c_void,
+    sync::Mutex,
     time::Duration,
 };
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
@@ -106,19 +107,45 @@ pub(crate) fn apply_rule_native(pid: u32, rule: &str, value: &str) -> bool {
     }
 }
 
+fn active_power_plan_id() -> Option<String> {
+    get_power_plans()
+        .into_iter()
+        .find(|p| p.active)
+        .map(|p| p.id)
+}
+
+static POWER_PLAN_EXIT_STATE: Mutex<(Option<String>, Option<String>)> = Mutex::new((None, None));
+
+pub(crate) fn restore_default_power_plan() {
+    let mut state = POWER_PLAN_EXIT_STATE
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let (default, current) = state.clone();
+    if let (Some(d), Some(c)) = (default, current) {
+        if c != d && set_power_plan_native(&d) {
+            state.1 = Some(d);
+        }
+    }
+}
+
 #[derive(Default)]
 struct RuleEngine {
     sys: System,
     known_names: HashMap<u32, String>,
     applied_rules: HashMap<u32, HashMap<String, String>>,
     logged_failures: HashSet<(u32, String)>,
-    applied_power_plans: Vec<(String, String)>,
     current_plan_id: Option<String>,
     default_plan: Option<String>,
-    needs_reset: bool,
 }
 
 impl RuleEngine {
+    fn capture_active_plan(&mut self) {
+        if let Some(a) = active_power_plan_id() {
+            self.default_plan = Some(a.clone());
+            self.current_plan_id = Some(a);
+        }
+    }
+
     fn tick(&mut self, app: &tauri::AppHandle) {
         self.sys.refresh_processes_specifics(
             ProcessesToUpdate::All,
@@ -141,35 +168,6 @@ impl RuleEngine {
         let Ok(store) = app.store("always.json") else {
             return;
         };
-        if self.default_plan.is_none() {
-            self.default_plan = get_power_plans()
-                .into_iter()
-                .find(|p| p.active)
-                .map(|p| p.id);
-        }
-
-        let running: HashSet<&str> = self.known_names.values().map(String::as_str).collect();
-        let mut plans = std::mem::take(&mut self.applied_power_plans);
-        plans.retain(|(name, _)| running.contains(name.as_str()));
-        for (_, id) in &plans {
-            if self.current_plan_id.as_deref() != Some(id.as_str()) {
-                set_power_plan_native(id);
-                self.current_plan_id = Some(id.clone());
-                self.needs_reset = true;
-            }
-        }
-        self.applied_power_plans = plans;
-
-        if self.needs_reset && self.applied_power_plans.is_empty() {
-            if let Some(default) = &self.default_plan {
-                if self.current_plan_id.as_deref() != Some(default.as_str()) {
-                    set_power_plan_native(default);
-                    self.current_plan_id = Some(default.clone());
-                }
-            }
-            self.needs_reset = false;
-        }
-
         let rules: Vec<(String, String, String)> = store
             .keys()
             .into_iter()
@@ -184,9 +182,64 @@ impl RuleEngine {
             })
             .collect();
 
+        let running: HashSet<&str> = self.known_names.values().map(String::as_str).collect();
+        let desired_top = rules
+            .iter()
+            .filter(|(_, ty, _)| ty == "powerplan")
+            .filter_map(|(key, _, val)| {
+                key.strip_suffix("_powerplan")
+                    .filter(|n| running.contains(n))
+                    .map(|n| (n, val))
+            })
+            .max()
+            .map(|(_, id)| id.clone());
+        let inducing = self.current_plan_id.is_some() && self.current_plan_id != self.default_plan;
+
+        match desired_top {
+            Some(target) => {
+                if !inducing {
+                    self.capture_active_plan();
+                }
+                if self.current_plan_id.as_deref() != Some(&target)
+                    && set_power_plan_native(&target)
+                {
+                    self.current_plan_id = Some(target);
+                }
+            }
+            None if inducing => {
+                match active_power_plan_id().filter(|a| self.current_plan_id.as_ref() != Some(a)) {
+                    Some(a) => {
+                        self.default_plan = Some(a.clone());
+                        self.current_plan_id = Some(a);
+                    }
+                    None => {
+                        if let Some(d) = self.default_plan.clone() {
+                            if set_power_plan_native(&d) {
+                                self.current_plan_id = Some(d);
+                            }
+                        } else {
+                            self.capture_active_plan();
+                        }
+                    }
+                }
+            }
+            None => {
+                if self.default_plan.is_none() {
+                    self.capture_active_plan();
+                }
+            }
+        }
+        *POWER_PLAN_EXIT_STATE
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) =
+            (self.default_plan.clone(), self.current_plan_id.clone());
+
         for (&pid, name) in &self.known_names {
             let prefix = format!("{name}_");
-            for (key, ty, val) in rules.iter().filter(|r| r.0.starts_with(&prefix)) {
+            for (key, ty, val) in rules
+                .iter()
+                .filter(|r| r.0.starts_with(&prefix) && r.1 != "powerplan")
+            {
                 let done = self.applied_rules.entry(pid).or_default();
                 if done.get(key) == Some(val) {
                     continue;
@@ -194,11 +247,6 @@ impl RuleEngine {
                 if apply_rule_native(pid, ty, val) {
                     done.insert(key.clone(), val.clone());
                     self.logged_failures.remove(&(pid, key.clone()));
-                    if ty == "powerplan" {
-                        self.applied_power_plans.push((name.clone(), val.clone()));
-                        self.current_plan_id = Some(val.clone());
-                        self.needs_reset = true;
-                    }
                 } else if self.logged_failures.insert((pid, key.clone())) {
                     log::warn!("failed to apply rule {key}={val} to pid {pid}");
                 }

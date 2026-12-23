@@ -29,7 +29,7 @@ use commands::{
         set_cpu_priority, set_efficiency_mode, set_gpu_priority, set_io_priority,
         set_memory_priority, set_process_affinity, set_process_boost, terminate_process, AppState,
     },
-    rules::spawn_rule_engine,
+    rules::{restore_default_power_plan, spawn_rule_engine},
     startup::get_startup_entries,
     task::{get_scheduled_tasks, refresh_scheduled_tasks},
     window::{create_main_window, show_main},
@@ -102,7 +102,7 @@ pub fn run() {
                 .menu(&Menu::with_items(app, &[&show, &quit])?)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
-                    "quit" => app.exit(0),
+                    "quit" => { restore_default_power_plan(); app.exit(0); }
                     "show" => show_main(app),
                     _ => {}
                 })
