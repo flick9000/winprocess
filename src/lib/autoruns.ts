@@ -19,10 +19,10 @@ export async function toggleStartupEntry(
 ) {
     if (!name || !source || !command || !state) return;
 
-    if (source == "User Folder") {
+    if (source == "User Folder" || source === "Startup Folder") {
         const baseDir = command.split("\\Programs\\")[0];
         const parentPath = baseDir + "\\Programs\\Startup";
-        let disabledFolder = `${parentPath}\\WinProcessDisabled`;
+        const disabledFolder = `${parentPath}\\WinProcessDisabled`;
 
         async function createDisabledFolder() {
             await runPowerShell(
@@ -40,19 +40,15 @@ export async function toggleStartupEntry(
             await runPowerShell(`Move-Item -Path "${command}" -Destination "${parentPath}" -Force`);
         }
 
-        if (state === "true") {
-            await createDisabledFolder();
-            await disableEntry();
-        } else {
-            await enableEntry();
-        }
+        await createDisabledFolder();
+        state === "true" ? disableEntry() : enableEntry();
     }
 
     if (source == "Registry" && registry) {
-        async function createDisabledKey(path: string) {
-            const disabledKey = `${formatRegistryPath(path)}\\WinProcessDisabled`;
+        async function createDisabledKey(registry: string) {
+            const disabledKey = `${formatRegistryPath(registry)}\\WinProcessDisabled`;
             await runPowerShell(
-                `if (!(Test-Path "${disabledKey}")) { New-Item -Path "${disabledKey}" -Force } `,
+                `if (!(Test-Path "${disabledKey}")) { New-Item -Path "${disabledKey}" -Force }`,
             );
         }
 
@@ -75,7 +71,7 @@ export async function toggleStartupEntry(
         }
 
         if (registry.includes("AutorunsDisabled") && state === "false") {
-            await regDel(formatRegistryPath(registry), name);
+            await regDel(registry, name);
             await regAdd("HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", name, command);
         }
     }

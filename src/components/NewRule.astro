@@ -158,7 +158,6 @@ const rules = [
             select.style.display = "flex";
             select.dataset.active = "true";
         }
-        console.log(ruleType);
         if (ruleType.value === "gpu_preference") {
             const select = document.getElementById(`gpuPreference-container`);
             if (!select) return;
@@ -188,7 +187,6 @@ const rules = [
         });
         if (file) {
             ruleInput.value = file;
-            console.log(ruleInput);
         }
     });
 
@@ -201,9 +199,6 @@ const rules = [
         const ruleValue = document.querySelector(
             '.custom-select-container[data-active="true"] .select-option[aria-selected="true"]',
         ) as HTMLDivElement;
-
-        console.log(ruleValue.dataset.value);
-        console.log(ruleInputName, rulePath, ruleKey);
 
         always.set(`${ruleInputName}_${ruleKey}`, {
             path: rulePath,

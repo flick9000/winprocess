@@ -2,7 +2,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { runCommand, runPowerShell } from "./shell";
 
 export async function setCpuPriority(pid: number, priority: string) {
-    console.log(pid, priority);
     await invoke("set_cpu_priority", { pid, priority });
 }
 

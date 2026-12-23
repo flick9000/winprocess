@@ -94,7 +94,6 @@ const pollings = [
     const startupCheckbox = document.getElementById("launchAtStartup") as HTMLInputElement;
     async function initStartup() {
         const isStartupEnabled = await invoke("is_autostart_enabled");
-        console.log(isStartupEnabled);
         if (isStartupEnabled) {
             settings.set("startup", true);
             startupCheckbox.checked = true;

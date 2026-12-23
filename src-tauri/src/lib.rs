@@ -21,6 +21,7 @@ use windows::{
 };
 
 use commands::{
+    autoruns::get_startup_entries,
     autostart::{disable_autostart, enable_autostart, is_autostart_enabled},
     icon::get_process_icon,
     powerplan::{get_power_plans, set_power_plan},
@@ -30,7 +31,6 @@ use commands::{
         set_memory_priority, set_process_affinity, set_process_boost, terminate_process, AppState,
     },
     rules::{restore_default_power_plan, spawn_rule_engine},
-    startup::get_startup_entries,
     task::{get_scheduled_tasks, refresh_scheduled_tasks},
     window::{create_main_window, show_main},
 };
@@ -102,7 +102,10 @@ pub fn run() {
                 .menu(&Menu::with_items(app, &[&show, &quit])?)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
-                    "quit" => { restore_default_power_plan(); app.exit(0); }
+                    "quit" => {
+                        restore_default_power_plan();
+                        app.exit(0);
+                    }
                     "show" => show_main(app),
                     _ => {}
                 })
