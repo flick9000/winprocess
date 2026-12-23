@@ -19,7 +19,7 @@ import { X } from "@lucide/astro";
 
 <script>
     import { LazyStore } from "@tauri-apps/plugin-store";
-    import { getCpuAffinity, bitmaskToCpuArray, getCpuCoresArray } from "@/lib/affinity";
+    import { cpuArrayToBitmask, bitmaskToCpuArray, getCpuCoresArray } from "@/lib/affinity";
 
     const always = new LazyStore("always.json");
 
@@ -97,12 +97,11 @@ import { X } from "@lucide/astro";
 
     applyRuleAffinity.disabled = checkedCores.length === 0 ? true : false;
     applyRuleAffinity.addEventListener("click", async () => {
-        const affinity = getCpuAffinity(checkedCores);
+        const affinity = cpuArrayToBitmask(checkedCores);
         await always.set(`${name}_cpu_affinity`, {
             path: path,
             type: "cpu_affinity",
             value: affinity,
-            cores: checkedCores,
         });
         always.save();
 

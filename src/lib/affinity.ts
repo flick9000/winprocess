@@ -1,6 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export function getCpuAffinity(array: number[]) {
+export function getCpuCoresArray(): number[] {
+    const totalCores = navigator.hardwareConcurrency;
+    return Array.from({ length: totalCores }, (_, index) => index);
+}
+
+export function cpuArrayToBitmask(array: number[]) {
     const modified = array.map((x: number) => (x = 2 ** x));
     return modified.reduce((total: number, num: number) => total + num, 0);
 }
@@ -45,12 +50,7 @@ export function formatAffinity(affinity: number[] | null): string {
 }
 
 export async function setProcessAffinity(pid: number, affinity: number | string) {
-    const mask = typeof affinity === "string" ? Number(affinity) : affinity;
+    const mask = Number(affinity);
     if (!Number.isFinite(mask)) return;
     await invoke("set_process_affinity", { pid, affinity: mask });
-}
-
-export function getCpuCoresArray(): number[] {
-    const totalCores = navigator.hardwareConcurrency;
-    return Array.from({ length: totalCores }, (_, index) => index);
 }

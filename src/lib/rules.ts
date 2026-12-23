@@ -1,4 +1,4 @@
-import { formatAffinity } from "./affinity";
+import { bitmaskToCpuArray, formatAffinity } from "./affinity";
 
 export async function getProcessRulesShortcut(process: { name: string }, always: any) {
     let rules = [];
@@ -10,19 +10,13 @@ export async function getProcessRulesShortcut(process: { name: string }, always:
             if (!stored) return null;
 
             if (stored.type === "boost" || stored.type === "efficiency_mode") {
-                if (stored.value === "true") {
-                    stored.value = "";
-                    stored.type = stored.type.toUpperCase();
-                } else {
-                    stored.value = "";
-                    stored.type = stored.type.toLowerCase();
-                }
-
+                stored.type =
+                    stored.value === "true" ? stored.type.toUpperCase() : stored.type.toLowerCase();
                 return stored.type.charAt(0);
             }
 
             if (stored.type === "cpu_affinity") {
-                return formatAffinity(stored.cores);
+                return formatAffinity(bitmaskToCpuArray(stored.value));
             }
 
             const typeFirstLetter = stored.type.charAt(0);

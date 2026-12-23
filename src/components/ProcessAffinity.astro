@@ -28,7 +28,7 @@ import { X } from "@lucide/astro";
     import { invoke } from "@tauri-apps/api/core";
     import { LazyStore } from "@tauri-apps/plugin-store";
     import {
-        getCpuAffinity,
+        cpuArrayToBitmask,
         bitmaskToCpuArray,
         setProcessAffinity,
         getCpuCoresArray,
@@ -120,13 +120,12 @@ import { X } from "@lucide/astro";
     }
 
     applyProcessAffinity.addEventListener("click", async () => {
-        const affinity = getCpuAffinity(checkedCores);
+        const affinity = cpuArrayToBitmask(checkedCores);
         if (alwaysCheck.checked) {
             await always.set(`${name}_cpu_affinity`, {
                 path: path,
                 type: "cpu_affinity",
                 value: affinity,
-                cores: checkedCores,
             });
             always.save();
         }
