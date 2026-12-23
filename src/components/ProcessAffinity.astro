@@ -10,7 +10,7 @@ import { X } from "@lucide/astro";
             </h1>
             <X id="closeAffinityDialog" class="close" size="24" />
         </div>
-        <div class="modal-cores"></div>
+        <div id="processCores" class="modal-cores"></div>
         <div class="modal-buttons">
             <div class="checkbox-wrapper">
                 <label class="switch">
@@ -27,15 +27,18 @@ import { X } from "@lucide/astro";
 <script>
     import { invoke } from "@tauri-apps/api/core";
     import { LazyStore } from "@tauri-apps/plugin-store";
-    import { getCpuAffinity, bitmaskToCpuArray, setProcessAffinity } from "@/lib/affinity";
-    import { getCpuCoresArray } from "@/lib/affinity";
+    import {
+        getCpuAffinity,
+        bitmaskToCpuArray,
+        setProcessAffinity,
+        getCpuCoresArray,
+    } from "@/lib/affinity";
 
     const always = new LazyStore("always.json");
 
     const affinityDialog = document.querySelector("#processAffinityDialog") as HTMLDialogElement;
     const dialogDiv = affinityDialog.querySelector(".modal-content") as HTMLDivElement;
     const closeAffinityDialog = affinityDialog.querySelector("#closeAffinityDialog");
-    const cpuCheckboxes = affinityDialog.querySelectorAll<HTMLInputElement>(".checkbox-core");
     const pidHeader = affinityDialog.querySelector("#modalPid") as HTMLSpanElement;
     const applyProcessAffinity = affinityDialog.querySelector(
         "#applyProcessAffinity",
@@ -62,9 +65,7 @@ import { X } from "@lucide/astro";
         efficiency_mode: boolean | null;
     }
 
-    const coresContainer = document.querySelector(
-        "#processAffinityDialog .modal-cores",
-    ) as HTMLDivElement;
+    const coresContainer = document.getElementById("processCores") as HTMLDivElement;
     const cpuCores = getCpuCoresArray();
     const coresHTML = cpuCores
         .map((core) => {
@@ -79,14 +80,14 @@ import { X } from "@lucide/astro";
         `;
         })
         .join("");
-
     coresContainer.innerHTML = coresHTML;
 
+    const cpuCheckboxes = affinityDialog.querySelectorAll<HTMLInputElement>(".checkbox-core");
     affinityDialog.addEventListener("open", async () => {
         pid = Number(affinityDialog.dataset.pid);
         name = affinityDialog.dataset.name;
         path = affinityDialog.dataset.path;
-        if (!pid) return;
+        if (!pid || !name || !path) return;
 
         pidHeader.textContent = String(pid);
 
@@ -115,7 +116,6 @@ import { X } from "@lucide/astro";
             }
 
             applyProcessAffinity.disabled = checkedCores.length === 0 ? true : false;
-            applyProcessAffinity.classList.toggle("disabled", checkedCores.length === 0);
         });
     }
 
@@ -135,13 +135,7 @@ import { X } from "@lucide/astro";
         affinityDialog.close();
     });
 
-    affinityDialog?.addEventListener("click", () => {
-        affinityDialog.close();
-    });
-
-    closeAffinityDialog?.addEventListener("click", () => {
-        affinityDialog.close();
-    });
-
+    affinityDialog?.addEventListener("click", () => affinityDialog.close());
+    closeAffinityDialog?.addEventListener("click", () => affinityDialog.close());
     dialogDiv.addEventListener("click", (event) => event.stopPropagation());
 </script>

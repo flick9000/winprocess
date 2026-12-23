@@ -10,7 +10,7 @@ import { X } from "@lucide/astro";
             </h1>
             <X id="closeAffinityDialog" class="close" size="24" />
         </div>
-        <div class="modal-cores"></div>
+        <div id="ruleCores" class="modal-cores"></div>
         <div class="modal-buttons">
             <button id="applyRuleAffinity">Apply</button>
         </div>
@@ -19,15 +19,13 @@ import { X } from "@lucide/astro";
 
 <script>
     import { LazyStore } from "@tauri-apps/plugin-store";
-    import { getCpuAffinity, bitmaskToCpuArray } from "@/lib/affinity";
-    import { getCpuCoresArray } from "@/lib/affinity";
+    import { getCpuAffinity, bitmaskToCpuArray, getCpuCoresArray } from "@/lib/affinity";
 
     const always = new LazyStore("always.json");
 
     const affinityDialog = document.querySelector("#ruleAffinityDialog") as HTMLDialogElement;
     const dialogDiv = affinityDialog.querySelector(".modal-content") as HTMLDivElement;
     const closeAffinityDialog = affinityDialog.querySelector("#closeAffinityDialog");
-    const cpuCheckboxes = affinityDialog.querySelectorAll<HTMLInputElement>(".checkbox-core");
     const nameHeader = affinityDialog.querySelector("#modalName") as HTMLSpanElement;
     const applyRuleAffinity = affinityDialog.querySelector(
         "#applyRuleAffinity",
@@ -46,9 +44,7 @@ import { X } from "@lucide/astro";
         value: string;
     }
 
-    const coresContainer = document.querySelector(
-        "#ruleAffinityDialog .modal-cores",
-    ) as HTMLDivElement;
+    const coresContainer = document.getElementById("ruleCores") as HTMLDivElement;
     const cpuCores = getCpuCoresArray();
     const coresHTML = cpuCores
         .map((core) => {
@@ -63,9 +59,9 @@ import { X } from "@lucide/astro";
         `;
         })
         .join("");
-
     coresContainer.innerHTML = coresHTML;
 
+    const cpuCheckboxes = affinityDialog.querySelectorAll<HTMLInputElement>(".checkbox-core");
     affinityDialog.addEventListener("open", async () => {
         name = affinityDialog.dataset.name;
         path = affinityDialog.dataset.path;
@@ -96,10 +92,10 @@ import { X } from "@lucide/astro";
             }
 
             applyRuleAffinity.disabled = checkedCores.length === 0 ? true : false;
-            applyRuleAffinity.classList.toggle("disabled", checkedCores.length === 0);
         });
     }
 
+    applyRuleAffinity.disabled = checkedCores.length === 0 ? true : false;
     applyRuleAffinity.addEventListener("click", async () => {
         const affinity = getCpuAffinity(checkedCores);
         await always.set(`${name}_cpu_affinity`, {
@@ -113,13 +109,7 @@ import { X } from "@lucide/astro";
         affinityDialog.close();
     });
 
-    affinityDialog?.addEventListener("click", () => {
-        affinityDialog.close();
-    });
-
-    closeAffinityDialog?.addEventListener("click", () => {
-        affinityDialog.close();
-    });
-
+    affinityDialog?.addEventListener("click", () => affinityDialog.close());
+    closeAffinityDialog?.addEventListener("click", () => affinityDialog.close());
     dialogDiv.addEventListener("click", (event) => event.stopPropagation());
 </script>
