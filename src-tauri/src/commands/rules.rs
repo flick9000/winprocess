@@ -111,6 +111,7 @@ struct RuleEngine {
     sys: System,
     known_names: HashMap<u32, String>,
     applied_rules: HashMap<u32, HashMap<String, String>>,
+    logged_failures: HashSet<(u32, String)>,
     applied_power_plans: Vec<(String, String)>,
     current_plan_id: Option<String>,
     default_plan: Option<String>,
@@ -129,6 +130,8 @@ impl RuleEngine {
             .retain(|pid, _| procs.contains_key(&Pid::from_u32(*pid)));
         self.applied_rules
             .retain(|pid, _| procs.contains_key(&Pid::from_u32(*pid)));
+        self.logged_failures
+            .retain(|(pid, _)| procs.contains_key(&Pid::from_u32(*pid)));
         for (pid, p) in procs {
             self.known_names
                 .entry(pid.as_u32())
@@ -188,12 +191,16 @@ impl RuleEngine {
                 if done.get(key) == Some(val) {
                     continue;
                 }
-                apply_rule_native(pid, ty, val);
-                done.insert(key.clone(), val.clone());
-                if ty == "powerplan" {
-                    self.applied_power_plans.push((name.clone(), val.clone()));
-                    self.current_plan_id = Some(val.clone());
-                    self.needs_reset = true;
+                if apply_rule_native(pid, ty, val) {
+                    done.insert(key.clone(), val.clone());
+                    self.logged_failures.remove(&(pid, key.clone()));
+                    if ty == "powerplan" {
+                        self.applied_power_plans.push((name.clone(), val.clone()));
+                        self.current_plan_id = Some(val.clone());
+                        self.needs_reset = true;
+                    }
+                } else if self.logged_failures.insert((pid, key.clone())) {
+                    log::warn!("failed to apply rule {key}={val} to pid {pid}");
                 }
             }
         }
