@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { runCommand, runPowerShell } from "./shell";
+import { runPowerShell } from "./shell";
 
 export async function setCpuPriority(pid: number, priority: string) {
     await invoke("set_cpu_priority", { pid, priority });
@@ -33,10 +33,6 @@ export async function toggleProcessBoost(pid: number, toggle: string) {
 
 export async function toggleEfficiencyMode(pid: number, toggle: string) {
     await invoke("set_efficiency_mode", { pid, enable: toggle === "true" });
-}
-
-export async function locateProcess(path: string) {
-    await runCommand("explorer", [`/select,${path}`]);
 }
 
 export async function restartProcess(pid: number, path: string) {

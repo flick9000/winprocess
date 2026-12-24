@@ -1,8 +1,8 @@
 import { Command } from "@tauri-apps/plugin-shell";
-import { runPowerShell } from "./shell";
+import { runCommand } from "./shell";
 
 export async function locatePath(path: string) {
-    await runPowerShell(`explorer.exe /select,${path}`);
+    await runCommand("explorer", [`/select,${path}`]);
 }
 
 export async function runNewProcess(path: string) {

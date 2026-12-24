@@ -16,6 +16,11 @@ export async function runPowerShell(command: string) {
     return result;
 }
 
+export async function spawnPowerShell(command: string) {
+    const result = await Command.create("powershell", [...powershellArgs, command]).spawn();
+    return result;
+}
+
 export async function runCommand(command: string, parameters: string[]) {
     const result = await Command.create(command, parameters).execute();
     return result;

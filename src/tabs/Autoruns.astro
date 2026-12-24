@@ -30,14 +30,13 @@ const tableHeader = [
 
 <script>
     import { invoke } from "@tauri-apps/api/core";
-    import { Command } from "@tauri-apps/plugin-shell";
-    import { powershellArgs } from "@/lib/shell";
-    import { toggleStartupEntry, regDel } from "@/lib/autoruns";
+    import { toggleStartupEntry, regDel, locateRegistry, openProperties } from "@/lib/autoruns";
     import { updateSortIndicators } from "@/utils/sortTable";
     import { searchFilter } from "@/utils/searchFilter";
     import { setMenuPosition } from "@/utils/menuPosition";
     import { fetchAndApplyIcon } from "@/utils/fetchIcon";
     import { initKeyboardNavigation } from "@/utils/keyboardNavigation";
+    import { locatePath } from "@/lib/files";
 
     interface StartupEntry {
         name: string;
@@ -203,6 +202,7 @@ const tableHeader = [
         document
             .querySelector(".menu-item:has(#toggleStartup)")
             ?.addEventListener("click", async () => {
+                if (!currentName || !currentSource || !currentCommand || !currentState) return;
                 await toggleStartupEntry(
                     currentName,
                     currentSource,
@@ -212,6 +212,7 @@ const tableHeader = [
                 );
                 loadStartupEntries();
             });
+
         document
             .querySelector(".menu-item:has(#deleteStartup)")
             ?.addEventListener("click", async () => {
@@ -219,47 +220,26 @@ const tableHeader = [
                 await regDel(currentRegistry, currentName);
                 loadStartupEntries();
             });
+
         document
             .querySelector(".menu-item:has(#locateRegistry)")
             ?.addEventListener("click", async () => {
-                const args = [
-                    ...powershellArgs,
-                    `reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Regedit /v LastKey /t REG_SZ /d "${currentRegistry}" /f; regedit.exe`,
-                ];
-                const shell = Command.create("powershell", args);
-                await shell.execute();
+                if (!currentRegistry) return;
+                await locateRegistry(currentRegistry);
             });
+
         document
             .querySelector(".menu-item:has(#locatePath)")
             ?.addEventListener("click", async () => {
-                const args = [...powershellArgs, `explorer.exe /select,"${currentPath}"`];
-                const shell = Command.create("powershell", args);
-                await shell.execute();
+                if (!currentPath) return;
+                await locatePath(currentPath);
             });
+
         document
             .querySelector(".menu-item:has(#openProperties)")
             ?.addEventListener("click", async () => {
                 if (!currentPath) return;
-                const lastSlashIndex = Math.max(
-                    currentPath.lastIndexOf("\\"),
-                    currentPath.lastIndexOf("/"),
-                );
-
-                if (lastSlashIndex === -1) {
-                    console.error("Could not split path:", currentPath);
-                    return;
-                }
-
-                const parent = currentPath.substring(0, lastSlashIndex);
-                const children = currentPath.substring(lastSlashIndex + 1);
-
-                const args = [
-                    ...powershellArgs,
-                    `$shell = New-Object -COMObject Shell.Application; $shell.NameSpace('${parent}').ParseName('${children}').InvokeVerb('Properties'); Start-Sleep -Seconds 600`,
-                ];
-
-                const shell = Command.create("powershell", args);
-                shell.spawn();
+                await openProperties(currentPath);
             });
 
         const searchBar = document.getElementById("searchStartup") as HTMLInputElement;

@@ -1,4 +1,4 @@
-import { runPowerShell } from "./shell";
+import { runPowerShell, spawnPowerShell } from "./shell";
 
 function formatRegistryPath(registry: string) {
     return registry.replace(/^(HKCU|HKLM|HKCR|HKU|HKCC)(?!:)/i, "$1:");
@@ -11,14 +11,12 @@ export async function regDel(path: string, item: string) {
 }
 
 export async function toggleStartupEntry(
-    name: string | null,
-    source: string | null,
+    name: string,
+    source: string,
     registry: string | null,
-    command: string | null,
-    state: string | null,
+    command: string,
+    state: string,
 ) {
-    if (!name || !source || !command || !state) return;
-
     if (source == "User Folder" || source === "Startup Folder") {
         const baseDir = command.split("\\Programs\\")[0];
         const parentPath = baseDir + "\\Programs\\Startup";
@@ -88,4 +86,26 @@ export async function toggleStartupEntry(
             );
         }
     }
+}
+
+export async function locateRegistry(registry: string) {
+    await runPowerShell(
+        `reg add HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Regedit /v LastKey /t REG_SZ /d "${registry}" /f; regedit.exe`,
+    );
+}
+
+export async function openProperties(path: string) {
+    const lastSlashIndex = Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/"));
+
+    if (lastSlashIndex === -1) {
+        console.error("Could not split path:", path);
+        return;
+    }
+
+    const parent = path.substring(0, lastSlashIndex);
+    const children = path.substring(lastSlashIndex + 1);
+
+    await spawnPowerShell(
+        `$shell = New-Object -COMObject Shell.Application; $shell.NameSpace('${parent}').ParseName('${children}').InvokeVerb('Properties'); Start-Sleep -Seconds 600`,
+    );
 }

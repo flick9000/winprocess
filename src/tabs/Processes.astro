@@ -127,7 +127,6 @@ const tableHeader = [
         terminateProcess,
         toggleProcessBoost,
         toggleEfficiencyMode,
-        locateProcess,
         setPowerPlan,
         setGPUPreference,
         restartProcess,
@@ -135,6 +134,7 @@ const tableHeader = [
     import { getProcessRulesShortcut } from "@/lib/rules";
     import { fetchAndApplyIcon } from "@/utils/fetchIcon";
     import { initKeyboardNavigation } from "@/utils/keyboardNavigation";
+    import { locatePath } from "@/lib/files";
 
     const always = new LazyStore("always.json");
 
@@ -623,7 +623,7 @@ const tableHeader = [
             .querySelector(".menu-item:has(#processLocate)")
             ?.addEventListener("click", async () => {
                 if (!currentPath) return;
-                locateProcess(currentPath);
+                await locatePath(currentPath);
             });
 
         document
