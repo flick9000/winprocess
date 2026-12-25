@@ -15,9 +15,8 @@ export async function fetchAndApplyIcon(
     const icon = await invoke<string | null>("get_process_icon", {
         exePath: exePath,
     });
+    if (!icon) return;
 
-    if (icon) {
-        iconCache.set(exePath, icon);
-        imageElement.src = icon;
-    }
+    iconCache.set(exePath, icon);
+    imageElement.src = icon;
 }

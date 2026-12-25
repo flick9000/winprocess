@@ -13,13 +13,10 @@ export async function checkAndUpdate() {
             okLabel: "Update",
             cancelLabel: "Later",
         });
+        if (!updateAsk) return;
 
-        if (updateAsk === true) {
-            await update.downloadAndInstall();
-            await relaunch();
-        } else {
-            return;
-        }
+        await update.downloadAndInstall();
+        await relaunch();
     } catch (error) {
         console.error(error);
     }

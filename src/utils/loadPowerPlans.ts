@@ -23,11 +23,13 @@ export async function getPowerPlans() {
 }
 
 export async function loadPowerPlans(container: Element | null) {
+    if (!container) return;
+
+    const dropdown = container?.querySelector("ul");
+    if (!dropdown) return;
+
     try {
-        if (!container) return;
         const plans = await getPowerPlans();
-        const dropdown = container?.querySelector("ul");
-        if (!dropdown) return;
         dropdown?.classList.add("always");
 
         dropdown.innerHTML = plans

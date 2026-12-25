@@ -3,9 +3,7 @@ import { checkAndUpdate } from "@/utils/checkUpdates";
 
 checkAndUpdate();
 
-document.addEventListener("contextmenu", (event) => {
-    event.preventDefault();
-});
+document.addEventListener("contextmenu", (event) => event.preventDefault());
 
 document.addEventListener("DOMContentLoaded", async () => {
     const win = getCurrentWindow();

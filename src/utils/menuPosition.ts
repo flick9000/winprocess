@@ -66,15 +66,18 @@ export async function setMenuPosition(menuElement: HTMLElement | null, event: Mo
 
     let x = event.clientX;
     let y = event.clientY;
+
     if (x + menuWidth > windowWidth - 300) {
         x = x - menuWidth;
         menuElement.classList.add("left");
     } else {
         menuElement.classList.remove("left");
     }
+
     if (y + menuHeight > windowHeight) {
         y = windowHeight - menuHeight - 31;
     }
+
     menuElement.style.left = `${x}px`;
     menuElement.style.top = `${y}px`;
 

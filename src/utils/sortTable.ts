@@ -5,6 +5,7 @@ export function updateSortIndicators(sortKey: string, sortDir: "asc" | "desc") {
         const key = el.getAttribute("data-sort") as SortKey;
         const arrow = el.querySelector<HTMLSpanElement>(".arrow");
         if (!arrow) return;
+
         if (key === sortKey) {
             arrow.textContent = sortDir === "asc" ? " ↑" : " ↓";
             arrow.style.opacity = "1";
