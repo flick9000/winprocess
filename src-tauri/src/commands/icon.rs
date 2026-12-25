@@ -85,6 +85,23 @@ unsafe fn extract_icon(path: &str) -> Option<String> {
         &mut bmi,
         DIB_RGB_COLORS,
     );
+    if lines != 0 && px.chunks_exact(4).all(|c| c[3] == 0) {
+        let mut mask = vec![0u8; px.len()];
+        let mask_lines = GetDIBits(
+            hdc,
+            info.hbmMask,
+            0,
+            height as u32,
+            Some(mask.as_mut_ptr().cast()),
+            &mut bmi,
+            DIB_RGB_COLORS,
+        );
+        if mask_lines == height {
+            for (dst, src) in px.chunks_exact_mut(4).zip(mask.chunks_exact(4)) {
+                dst[3] = if src[0] != 0 { 0 } else { 255 };
+            }
+        }
+    }
     let _ = (
         DeleteDC(hdc),
         DeleteObject(info.hbmColor.into()),
