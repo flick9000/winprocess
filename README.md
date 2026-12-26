@@ -1,12 +1,13 @@
 # WinProcess
 
+<a href="https://github.com/flick9000/winprocess/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/downloads/flick9000/winprocess.svg?variant=outline&amp;size=sm&amp;mode=dark"><img alt="GitHub Downloads" src="https://www.shieldcn.dev/github/downloads/flick9000/winprocess.svg?variant=outline&amp;size=sm&amp;mode=light"></picture></a>
 <a href="https://github.com/flick9000/winprocess/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/github/release/flick9000/winprocess.svg?variant=outline&amp;size=sm&amp;mode=dark"><img alt="GitHub Release" src="https://www.shieldcn.dev/github/release/flick9000/winprocess.svg?variant=outline&amp;size=sm&amp;mode=light"></picture></a>
 <a href="https://github.com/sponsors/flick9000"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Sponsor-GitHub.svg?logo=githubsponsors&amp;variant=outline&amp;size=sm&amp;mode=dark"><img alt="GitHub Sponsors" src="https://www.shieldcn.dev/badge/Sponsor-GitHub.svg?logo=githubsponsors&amp;variant=outline&amp;size=sm&amp;mode=light"></picture></a>
 <a href="https://ko-fi.com/flick9000"><picture><source media="(prefers-color-scheme: dark)" srcset="https://www.shieldcn.dev/badge/Ko--fi-sponsor.svg?logo=kofi&amp;variant=outline&amp;size=sm&amp;mode=dark"><img alt="Ko-fi" src="https://www.shieldcn.dev/badge/Ko--fi-sponsor.svg?logo=kofi&amp;variant=outline&amp;size=sm&amp;mode=light"></picture></a>
 
 **Process management, system optimization, and task management in one lightweight Windows app.**
 
-WinProcess lets you monitor running processes, adjust CPU/GPU/IO/memory priorities and CPU affinities, switch power plans automatically, configure persistent rules, manage startup applications, and handle scheduled tasks, all without jumping between different Windows tools.
+WinProcess lets you monitor running processes, adjust CPU/GPU/I/O/memory priorities and CPU affinities, switch power plans automatically, configure persistent rules, manage startup applications, and handle scheduled tasks, all without jumping between different Windows tools.
 
 ![WinProcess main window showing the process list](./public/banner.png)
 
